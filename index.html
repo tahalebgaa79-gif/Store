@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Royal Touch Store | متجر رويال تاتش</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #fff5f5 0%, #ffe0e0 100%);
+            color: #2d1a1a;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #9b1d1d, #6b0000);
+            border-radius: 45px;
+            margin-bottom: 40px;
+            box-shadow: 0 15px 25px rgba(100, 0, 0, 0.3);
+            color: #ffefd0;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 35px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(128, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 1px solid #ffc0c0;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 30px rgba(139, 0, 0, 0.2);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 220px;
+            background: #ffefef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .product-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 20px;
+        }
+
+        .product-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #8b0000;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .product-desc {
+            color: #555;
+            margin-bottom: 12px;
+            line-height: 1.4;
+            font-size: 0.85rem;
+        }
+
+        .product-price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #c0392b;
+            margin-bottom: 15px;
+        }
+
+        .share-btn {
+            background: #8b0000;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            width: 100%;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .share-btn:hover {
+            background: #a80000;
+        }
+
+        .order-section {
+            background: white;
+            border-radius: 45px;
+            padding: 40px 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+            border-top: 8px solid #8b0000;
+        }
+
+        .order-section h2 {
+            color: #8b0000;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #4a1a1a;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ffc0c0;
+            border-radius: 30px;
+            font-size: 1rem;
+            background: #fffafa;
+            transition: 0.2s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #8b0000;
+            box-shadow: 0 0 0 3px rgba(139,0,0,0.1);
+        }
+
+        .submit-btn {
+            background: #8b0000;
+            color: white;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: #6b0000;
+            transform: scale(1.01);
+        }
+
+        .contact-section {
+            background: white;
+            border-radius: 45px;
+            padding: 30px;
+            margin-bottom: 40px;
+            text-align: center;
+            border-top: 8px solid #8b0000;
+        }
+
+        .contact-section h3 {
+            color: #8b0000;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        .contact-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .contact-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 25px;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .whatsapp-btn { background: #25D366; color: white; }
+        .messenger-btn { background: #0084ff; color: white; }
+        .facebook-btn { background: #1877f2; color: white; }
+
+        .contact-btn:hover {
+            transform: scale(1.05);
+            opacity: 0.9;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #8b4a4a;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.2rem;
+            color: #8b0000;
+        }
+
+        @media (max-width: 700px) {
+            .header h1 { font-size: 1.8rem; }
+            .order-section h2 { font-size: 1.4rem; }
+            .contact-buttons { flex-direction: column; align-items: center; }
+            .product-title { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>✨ Royal Touch Store ✨</h1>
+        <p>جمالك أصلـي .. وأدواتك احترافية 🇩🇿</p>
+    </div>
+
+    <div class="products-grid" id="productsGrid">
+        <div class="loading">⏳ جاري تحميل المنتجات...</div>
+    </div>
+
+    <div class="order-section">
+        <h2>📝 طلب شراء سريع</h2>
+        <form action="https://formspree.io/f/meenpbye" method="POST">
+            <input type="hidden" name="_language" value="ar">
+            <input type="hidden" name="_subject" value="طلب جديد من Royal Touch Store">
+            
+            <div class="form-group">
+                <label>👤 الاسم الكامل</label>
+                <input type="text" name="الاسم الكامل" required placeholder="مثال: صفاء أحمد">
+            </div>
+
+            <div class="form-group">
+                <label>🏷️ اللقب</label>
+                <input type="text" name="اللقب" required placeholder="اللقب">
+            </div>
+
+            <div class="form-group">
+                <label>📞 رقم الهاتف</label>
+                <input type="tel" name="رقم الهاتف" required placeholder="05xxxxxxxx">
+            </div>
+
+            <div class="form-group">
+                <label>📍 العنوان الكامل (ولاية + بلدية + العنوان المفصل)</label>
+                <textarea name="العنوان" rows="3" required placeholder="مثال: الجزائر العاصمة، باب الواد، رقم ..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>🛍️ المنتج المطلوب</label>
+                <select name="المنتج" id="productSelect" required>
+                    <option value="">-- اختر المنتج --</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <input type="hidden" name="طريقة الدفع" value="عند الاستلام">
+                <p style="background:#fde8e8; padding:10px; border-radius:20px; text-align:center; margin-top:10px;">
+                    ✅ الدفع عند الاستلام
+                </p>
+            </div>
+
+            <button type="submit" class="submit-btn">💎 تأكيد الطلب 💎</button>
+        </form>
+        <p style="text-align:center; margin-top:20px; font-size:0.8rem; color:#a55;">
+            بعد إرسال الطلب، سيتم التواصل معك للتأكيد خلال 24 ساعة
+        </p>
+    </div>
+
+    <div class="contact-section">
+        <h3>📞 تواصلي معنا</h3>
+        <div class="contact-buttons">
+            <a href="https://wa.me/213664517593" target="_blank" class="contact-btn whatsapp-btn">💬 واتساب</a>
+            <a href="https://m.me/61588119042023" target="_blank" class="contact-btn messenger-btn">💬 ماسنجر</a>
+            <a href="https://www.facebook.com/profile.php?id=61588119042023" target="_blank" class="contact-btn facebook-btn">📱 فيسبوك</a>
+        </div>
+    </div>
+
+    <div class="footer">
+        © Royal Touch Store | شكراً لثقتكم 🌸
+    </div>
+</div>
+
+<script>
+    let products = [
+        { id: 1, name: "جهاز فرد الشعر نانو تيتانيوم – ENZO NANO-TITANIUM", desc: "تقنية النانو تيتانيوم لفرد وتنعيم الشعر", price: "3200 دج", image: "https://via.placeholder.com/300x200/ffcccc/8b0000?text=ENZO" },
+        { id: 2, name: "جهاز الحماية من الأشعة فوق البنفسجية – Anti-UV Special Edition", desc: "حماية الشعر من أشعة UV أثناء التصفيف", price: "5500 دج", image: "https://via.placeholder.com/300x200/ffcccc/8b0000?text=UV" },
+        { id: 3, name: "مجموعة بلاستيلين الاحترافية – ENZO PROFESSIONAL PLASTILIN", desc: "مجموعة احترافية عالية الأداء للعناية", price: "7200 دج", image: "https://via.placeholder.com/300x200/ffcccc/8b0000?text=PLASTILIN" },
+        { id: 4, name: "أدوات جراحة تجميلية عالية الدقة – ENZO HIGH PERFORMANCE", desc: "أدوات جراحة تجميلية احترافية فائقة الدقة", price: "10000 دج", image: "https://via.placeholder.com/300x200/ffcccc/8b0000?text=ENZO" }
+    ];
+
+    function saveProducts() {
+        localStorage.setItem('royal_products', JSON.stringify(products));
+    }
+
+    function loadProducts() {
+        const stored = localStorage.getItem('royal_products');
+        if (stored) {
+            products = JSON.parse(stored);
+        } else {
+            saveProducts();
+        }
+        renderProducts();
+        updateProductSelect();
+    }
+
+    function renderProducts() {
+        const grid = document.getElementById('productsGrid');
+        if (!grid) return;
+        
+        if (products.length === 0) {
+            grid.innerHTML = '<div class="loading">✨ لا توجد منتجات حالياً ✨</div>';
+            return;
+        }
+        
+        grid.innerHTML = '';
+        products.forEach(p => {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.innerHTML = `
+                <div class="product-img">
+                    <img src="${p.image}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/300x200/ffcccc/8b0000?text=📦'">
+                </div>
+                <div class="product-info">
+                    <div class="product-title">${escapeHtml(p.name)}</div>
+                    <div class="product-desc">${escapeHtml(p.desc)}</div>
+                    <div class="product-price">${escapeHtml(p.price)}</div>
+                    <button class="share-btn" data-name="${escapeHtml(p.name)}">📢 مشاركة المنتج</button>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+
+        document.querySelectorAll('.share-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const name = btn.getAttribute('data-name');
+                const text = `مرحبا، أريد شراء ${name} من Royal Touch Store ❤️`;
+                window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+            });
+        });
+    }
+
+    function updateProductSelect() {
+        const select = document.getElementById('productSelect');
+        if (!select) return;
+        select.innerHTML = '<option value="">-- اختر المنتج --</option>';
+        products.forEach(p => {
+            const option = document.createElement('option');
+            option.value = p.name;
+            option.textContent = `${p.name} - ${p.price}`;
+            select.appendChild(option);
+        });
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    window.addEventListener('storage', (e) => {
+        if (e.key === 'royal_products' || e.key === 'royal_products_updated') {
+            loadProducts();
+        }
+    });
+
+    loadProducts();
+</script>
+</body>
+</html>

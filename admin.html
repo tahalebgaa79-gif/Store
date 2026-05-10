@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | إدارة المنتجات</title>
+    <style>
+        * { font-family: 'Segoe UI', system-ui; }
+        body { background: #2d1a1a; padding: 30px; }
+        .admin-container { max-width: 900px; margin: 0 auto; background: white; border-radius: 30px; padding: 30px; }
+        h1 { color: #8b0000; text-align: center; }
+        h2 { color: #8b0000; margin-top: 20px; }
+        input, textarea { width: 100%; padding: 12px; margin: 8px 0 20px; border: 2px solid #ffc0c0; border-radius: 20px; }
+        button { background: #8b0000; color: white; border: none; padding: 12px 25px; border-radius: 30px; cursor: pointer; font-weight: bold; margin: 5px; }
+        .product-item { background: #fff0f0; padding: 15px; border-radius: 20px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .product-info-admin { flex: 2; }
+        .product-actions { display: flex; gap: 10px; }
+        .edit-btn { background: #e67e22; }
+        .delete-btn { background: #c0392b; }
+        .login-box { max-width: 400px; margin: 100px auto; background: white; padding: 30px; border-radius: 30px; text-align: center; }
+        hr { margin: 20px 0; }
+        .image-preview { max-width: 100px; max-height: 100px; margin: 10px 0; border-radius: 15px; }
+        .upload-widget-btn { background: #3498db; margin-bottom: 20px; }
+    </style>
+    <script src="https://upload-widget.cloudinary.com/global/all.js"></script>
+</head>
+<body>
+
+<div id="loginSection" style="display:none;">
+    <div class="login-box">
+        <h1>🔐 دخول المشرف</h1>
+        <input type="password" id="passwordInput" placeholder="أدخل كلمة السر">
+        <button id="loginBtn">دخول</button>
+        <p style="margin-top:15px; font-size:12px; color:gray;">كلمة السر: <strong>royal123</strong></p>
+    </div>
+</div>
+
+<div id="adminPanel" style="display:none;">
+    <div class="admin-container">
+        <h1>🔐 لوحة إدارة المتجر</h1>
+        <p style="text-align:center;">أضيفي، تعديل، أو حذفي المنتجات بكل سهولة 📸</p>
+
+        <hr>
+
+        <h2>➕ إضافة منتج جديد</h2>
+        <input type="text" id="productName" placeholder="اسم المنتج">
+        <textarea id="productDesc" rows="2" placeholder="وصف المنتج"></textarea>
+        <input type="text" id="productPrice" placeholder="السعر (مثال: 3200 دج)">
+        
+        <button type="button" id="cloudinaryUploadBtn" class="upload-widget-btn">📸 رفع صورة من المعرض</button>
+        
+        <input type="text" id="productImage" placeholder="أو اكتبي رابط الصورة يدوياً">
+        <div id="imagePreview"></div>
+        
+        <button id="addBtn">✨ إضافة المنتج</button>
+
+        <hr>
+
+        <h2>📦 قائمة المنتجات الحالية</h2>
+        <div id="productsList"></div>
+
+        <hr>
+        
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button id="resetBtn" style="background:#555;">🔄 استعادة المنتجات الافتراضية</button>
+            <button id="changePasswordBtn" style="background:#3498db;">🔑 تغيير كلمة السر</button>
+        </div>
+        
+        <p style="margin-top:20px; font-size:12px; color:gray;">
+            ⭐ احفظي هذا الرابط في مكان سري ⭐<br>
+            كلمة السر الحالية: <strong id="currentPassDisplay">royal123</strong>
+        </p>
+    </div>
+</div>
+
+<script>
+    const cloudName = "dasdespdm";
+    const uploadPreset = "yaml_touch";
+    
+    let products = [];
+    let adminPassword = "royal123";
+
+    function loadPassword() {
+        const saved = localStorage.getItem('admin_password');
+        if (saved) adminPassword = saved;
+        const passDisplay = document.getElementById('currentPassDisplay');
+        if (passDisplay) passDisplay.innerText = adminPassword;
+    }
+
+    function checkLogin() {
+        const logged = sessionStorage.getItem('admin_logged');
+        if (logged === 'true') {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('adminPanel').style.display = 'block';
+            loadProducts();
+        } else {
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('adminPanel').style.display = 'none';
+        }
+    }
+
+    document.getElementById('loginBtn')?.addEventListener('click', () => {
+        const pass = document.getElementById('passwordInput').value;
+        if (pass === adminPassword) {
+            sessionStorage.setItem('admin_logged', 'true');
+            checkLogin();
+        } else {
+            alert('❌ كلمة السر خاطئة');
+        }
+    });
+
+    document.getElementById('changePasswordBtn')?.addEventListener('click', () => {
+        const newPass = prompt('أدخل كلمة السر الجديدة:');
+        if (newPass && newPass.length >= 4) {
+            adminPassword = newPass;
+            localStorage.setItem('admin_password', adminPassword);
+            document.getElementById('currentPassDisplay').innerText = adminPassword;
+            alert('✅ تم تغيير كلمة السر بنجاح');
+        } else if (newPass) {
+            alert('كلمة السر يجب أن تكون 4 أحرف على الأقل');
+        }
+    });
+
+    function loadProducts() {
+        const stored = localStorage.getItem('royal_products');
+        if (stored) {
+            products = JSON.parse(stored);
+        } else {
+            products = [
+                { id: 1, name: "جهاز فرد الشعر نانو تيتانيوم – ENZO NANO-TITANIUM", desc: "تقنية النانو تيتانيوم لفرد وتنعيم الشعر", price: "3200 دج", image: "https://via.placeholder.com/300x200/ffcccc/8b0000?text=ENZO" },
+                { id: 2, name: "جهاز الحماية من الأشعة فوق البنفسجية – Anti-UV Special Edition", desc: "حماية الشعر من أشعة UV أثناء التصفيف", price: "5500 دج", image: "https://via.placeholder.com/300x200/ffcccc/8b0000?text=UV" },
+                { id: 3, name: "مجموعة بلاستيلين الاحترافية – ENZO PROFESSIONAL PLASTILIN", desc: "مجموعة احترافية عالية الأداء للعناية", price: "7200 دج", image: "https://via.placeholder.com/300x200/ffcccc/8b0000?text=PLASTILIN" },
+                { id: 4, name: "أدوات جراحة تجميلية عالية الدقة – ENZO HIGH PERFORMANCE", desc: "أدوات جراحة تجميلية احترافية فائقة الدقة", price: "10000 دج", image: "https://via.placeholder.com/300x200/ffcccc/8b0000?text=ENZO" }
+            ];
+        }
+        saveAndRender();
+    }
+
+    function saveAndRender() {
+        localStorage.setItem('royal_products', JSON.stringify(products));
+        renderProductList();
+        localStorage.setItem('royal_products_updated', Date.now().toString());
+    }
+
+    function renderProductList() {
+        const container = document.getElementById('productsList');
+        if (!container) return;
+        if (products.length === 0) {
+            container.innerHTML = '<p style="color:gray;">لا توجد منتجات حالياً، أضيفي منتجاً جديداً ✨</p>';
+            return;
+        }
+        container.innerHTML = '';
+        products.forEach((p, index) => {
+            const div = document.createElement('div');
+            div.className = 'product-item';
+            div.innerHTML = `
+                <div class="product-info-admin">
+                    <strong>📦 ${escapeHtml(p.name)}</strong><br>
+                    <small>${escapeHtml(p.desc)}</small><br>
+                    <small style="color:#8b0000;">💰 ${escapeHtml(p.price)}</small><br>
+                    ${p.image ? `<img src="${p.image}" style="max-width:60px; max-height:60px; border-radius:10px; margin-top:5px;" onerror="this.style.display='none'">` : ''}
+                </div>
+                <div class="product-actions">
+                    <button class="edit-btn" data-index="${index}">✏️ تعديل</button>
+                    <button class="delete-btn" data-index="${index}">🗑️ حذف</button>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+
+        document.querySelectorAll('.edit-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const index = parseInt(btn.getAttribute('data-index'));
+                editProduct(index);
+            });
+        });
+
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const index = parseInt(btn.getAttribute('data-index'));
+                if (confirm('هل أنت متأكدة من حذف هذا المنتج؟')) {
+                    products.splice(index, 1);
+                    saveAndRender();
+                }
+            });
+        });
+    }
+
+    function editProduct(index) {
+        const p = products[index];
+        const newName = prompt('اسم المنتج:', p.name);
+        if (!newName) return;
+        const newDesc = prompt('وصف المنتج:', p.desc);
+        if (!newDesc) return;
+        const newPrice = prompt('السعر:', p.price);
+        if (!newPrice) return;
+        const newImage = prompt('رابط الصورة:', p.image);
+        
+        products[index] = {
+            ...p,
+            name: newName,
+            desc: newDesc,
+            price: newPrice,
+            image: newImage || "https://via.placeholder.com/300x200/ffcccc/8b0000?text=📦"
+        };
+        saveAndRender();
+        alert('✅ تم تعديل المنتج');
+    }
+
+    function openUploadWidget() {
+        const widget = cloudinary.createUploadWidget(
+            {
+                cloudName: cloudName,
+                uploadPreset: uploadPreset,
+                sources: ['local', 'camera', 'gallery'],
+                multiple: false,
+                cropping: false,
+                folder: 'royal_touch_store'
+            },
+            (error, result) => {
+                if (error) {
+                    alert('حدث خطأ');
+                    return;
+                }
+                if (result && result.event === 'success') {
+                    const imageUrl = result.info.secure_url;
+                    document.getElementById('productImage').value = imageUrl;
+                    document.getElementById('imagePreview').innerHTML = `<img src="${imageUrl}" class="image-preview"><br><small>✅ تم الرفع</small>`;
+                    alert('✅ تم رفع الصورة');
+                }
+            }
+        );
+        widget.open();
+    }
+
+    document.getElementById('cloudinaryUploadBtn')?.addEventListener('click', openUploadWidget);
+
+    document.getElementById('addBtn')?.addEventListener('click', () => {
+        const name = document.getElementById('productName').value.trim();
+        const desc = document.getElementById('productDesc').value.trim();
+        const price = document.getElementById('productPrice').value.trim();
+        let image = document.getElementById('productImage').value.trim();
+        
+        if (!name || !desc || !price) {
+            alert('يرجى ملء جميع الحقول');
+            return;
+        }
+        
+        if (!image) {
+            image = `https://via.placeholder.com/300x200/ffcccc/8b0000?text=📦`;
+        }
+        
+        products.push({ id: Date.now(), name, desc, price, image });
+        saveAndRender();
+        
+        document.getElementById('productName').value = '';
+        document.getElementById('productDesc').value = '';
+        document.getElementById('productPrice').value = '';
+        document.getElementById('productImage').value = '';
+        document.getElementById('imagePreview').innerHTML = '';
+        alert('✅ تم إضافة المنتج');
+    });
+
+    document.getElementById('resetBtn')?.addEventListener('click', () => {
+        if (confirm('استعادة المنتجات الافتراضية؟')) {
+            products = [
+                { id: 1, name: "جهاز فرد الشعر نانو تيتانيوم – ENZO NANO-TITANIUM", desc: "تقنية النانو تيتانيوم لفرد وتنعيم الشعر", price: "3200 دج", image: "https://via.placeholder.com/300x200/ffcccc/8b0000?text=ENZO" },
+                { id: 2, name: "جهاز الحماية من الأشعة فوق البنفسجية – Anti-UV Special Edition", desc: "حماية الشعر من أشعة UV أثناء التصفيف", price: "5500 دج", image: "https://via.placeholder.com/300x200/ffcccc/8b0000?text=UV" },
+                { id: 3, name: "مجموعة بلاستيلين الاحترافية – ENZO PROFESSIONAL PLASTILIN", desc: "مجموعة احترافية عالية الأداء للعناية", price: "7200 دج", image: "https://via.placeholder.com/300x200/ffcccc/8b0000?text=PLASTILIN" },
+                { id: 4, name: "أدوات جراحة تجميلية عالية الدقة – ENZO HIGH PERFORMANCE", desc: "أدوات جراحة تجميلية احترافية فائقة الدقة", price: "10000 دج", image: "https://via.placeholder.com/300x200/ffcccc/8b0000?text=ENZO" }
+            ];
+            saveAndRender();
+            alert('تمت الاستعادة');
+        }
+    });
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    loadPassword();
+    checkLogin();
+</script>
+</body>
+</html>
